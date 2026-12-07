@@ -16,8 +16,8 @@ from dataclasses import dataclass
 
 import reacton.ipyvuetify as rv
 import solara
-from pysepal.solara.components.export_dialog import ExportDialog
-from pysepal.solara.components.export_hook import use_export_dialog
+from pysepal.solara.components.export.dialog import ExportDialog
+from pysepal.solara.components.export.hook import use_export_dialog
 from pysepal.solara.components.legend import LegendComponent
 from reacton.ipyvue import use_event
 

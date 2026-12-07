@@ -64,7 +64,7 @@ class _DownloadSink:
 
 
 async def retrieve(path, workspace, gee_interface, drive_interface):
-    from pysepal.solara.components.export_models import get_task_state_name
+    from pysepal.solara.components.export.models import get_task_state_name
 
     record = json.loads(await workspace.read_bytes_async(path))
     request = decode_request(record['request']) if record.get('schema') == 1 else None
