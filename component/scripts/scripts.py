@@ -181,9 +181,12 @@ def interpolate_sub_a_data(
     if not (df1.columns == df2.columns).all():
         raise Exception("Dataframes must have the same columns")
 
-    # Merge dataframes on belt_class and lc_class
-    # This will ensure that the dataframes have the same structure
-    merged_df = df1.merge(df2, on=["belt_class", "lc_class"])
+    # Earth Engine leaves out empty groups, so a (belt, class) missing from one
+    # year has zero area in it. An inner join would drop it from the target year.
+    merged_df = df1.merge(df2, on=["belt_class", "lc_class"], how="outer")
+    merged_df[["sum_x", "sum_y"]] = (
+        merged_df[["sum_x", "sum_y"]].astype(float).fillna(0.0)
+    )
 
     # Perform linear interpolation between y1 and y2
     # I've used this function because later we can change the interpolation

@@ -127,3 +127,29 @@ def test_export_reports_uploads_the_workbook_to_sepal(results):
         "Table2_ER_MTN_GRNCOV",
         "Table3_ER_MTN_GRNCVI",
     ]
+
+
+def test_interpolation_keeps_classes_present_in_one_year_only():
+    # Earth Engine leaves out empty groups, so a class or belt missing from one
+    # year has zero area there and must interpolate towards 0, not vanish.
+    results = {
+        "2000": {
+            "sub_a": [
+                {"biobelt": 4, "groups": [{"lc": 4, "sum": 100}, {"lc": 1, "sum": 10}]}
+            ]
+        },
+        "2010": {
+            "sub_a": [
+                {"biobelt": 4, "groups": [{"lc": 4, "sum": 110}]},
+                {"biobelt": 3, "groups": [{"lc": 4, "sum": 7}]},
+            ]
+        },
+    }
+    reporting_years = cs.get_sub_a_break_points(
+        {1: {"asset": "a", "year": 2000}, 2: {"asset": "b", "year": 2010}}
+    )
+
+    parsed_df = cs.parse_to_year_a(results, reporting_years, 2005)
+
+    areas = {(row.belt_class, row.lc_class): row.sum for row in parsed_df.itertuples()}
+    assert areas == pytest.approx({(4, 4): 105.0, (4, 1): 5.0, (3, 4): 3.5})

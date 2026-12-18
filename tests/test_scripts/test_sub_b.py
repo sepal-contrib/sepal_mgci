@@ -415,6 +415,31 @@ def test_get_pdma_percentage(default_transition_matrix):
     pd.testing.assert_frame_equal(pdma_pt, pd.DataFrame(expected_result), rtol=1e-10)
 
 
+def test_net_degradation_of_a_belt_with_only_degraded_or_only_improved_land(
+    default_transition_matrix,
+):
+    # Belt 3 lost land and gained none; belt 4 gained land and lost none.
+    rows = [(3, 1, 10.0), (3, 2, 90.0), (4, 2, 95.0), (4, 3, 5.0)]
+    parsed_df = pd.DataFrame(
+        [("final_degradation", belt, impact, area) for belt, impact, area in rows],
+        columns=["category", "belt_class", "transition", "sum"],
+    )
+    years = {"report": [2015, 2018]}
+    details = {
+        "geo_area_name": "",
+        "ref_area": "",
+        "source_detail": "",
+        "transition_matrix": default_transition_matrix,
+    }
+
+    area = sub_b.get_report(parsed_df, years, area=True, **details)
+    percentage = sub_b.get_report(parsed_df, years, area=False, **details)
+
+    # Nival, Alpine, Montane, Remaining mountain area, Total
+    assert area.OBS_VALUE_NET.values.tolist() == ["NA", "NA", 10.0, -5.0, 5.0]
+    assert percentage.OBS_VALUE_NET.values.tolist() == ["NA", "NA", 10.0, -5.0, 2.5]
+
+
 if __name__ == "__main__":
     # Run pytest with the current file
     pytest.main([__file__, "-s", "-vv"])
