@@ -66,7 +66,11 @@ def get_degraded_area(parsed_df: pd.DataFrame, transition_matrix: str):
     improved.rename(columns={"sum": "improved"}, inplace=True)
 
     net_degraded = degraded.merge(improved, on="belt_class", how="outer")
-    net_degraded["net_degraded"] = net_degraded.degraded - net_degraded.improved
+    # A belt missing on one side has no such pixels: count it as 0 there, as
+    # the Total row's sums do. A belt missing on both sides stays NaN.
+    net_degraded["net_degraded"] = net_degraded.degraded.sub(
+        net_degraded.improved, fill_value=0
+    )
 
     # Add stable area
     net_degraded = net_degraded.merge(stable, on="belt_class", how="outer")
