@@ -1,3 +1,9 @@
+## 2.3.2 (2026-12-22)
+
+### Fix
+
+- **report**: count a belt or class missing on one side as zero area
+
 ## 2.3.1 (2026-12-08)
 
 ### Fix
