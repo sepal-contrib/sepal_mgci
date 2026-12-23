@@ -153,3 +153,56 @@ def test_interpolation_keeps_classes_present_in_one_year_only():
 
     areas = {(row.belt_class, row.lc_class): row.sum for row in parsed_df.itertuples()}
     assert areas == pytest.approx({(4, 4): 105.0, (4, 1): 5.0, (3, 4): 3.5})
+
+
+@pytest.mark.parametrize("which", ["sub_a", "sub_b", "both"])
+def test_an_aoi_without_mountain_belts_reports_every_belt_as_missing(which, tmp_path):
+    # Earth Engine returns empty groups when no pixel of the AOI is in a belt.
+    sub_a_year = {1: {"asset": "a", "year": 2000}, 2: {"asset": "b", "year": 2010}}
+    sub_b_year = {
+        "baseline": {
+            "base": {"asset": "a", "year": 2000},
+            "report": {"asset": "c", "year": 2015},
+        },
+        2: {"asset": "d", "year": 2018},
+    }
+    categories = [
+        "baseline_degradation",
+        "final_degradation",
+        "baseline_transition",
+        "report_transition",
+    ]
+    results = {
+        "2000": {"sub_a": []},
+        "2010": {"sub_a": []},
+        "2000_2015_2018": {category: [] for category in categories},
+    }
+
+    path = cs.export_reports(
+        results,
+        cs.get_sub_a_break_points(sub_a_year),
+        sub_b_year,
+        **details,
+        transition_matrix=transition_matrix,
+        report_folder=str(tmp_path),
+        session_id="s1",
+        which=which,
+    )
+
+    tables = pd.read_excel(path, sheet_name=None, keep_default_na=False)
+    assert len(tables) == {"sub_a": 3, "sub_b": 2, "both": 5}[which]
+    for table in tables.values():
+        assert set(table.BIOCLIMATIC_BELT) == {
+            "Nival",
+            "Alpine",
+            "Montane",
+            "Remaining mountain area",
+            "Total",
+        }
+        assert set(table.OBS_VALUE) == {"NA"}
+        assert set(table.NATURE) == {"N"}
+        assert set(table.OBS_STATUS) == {"M"}
+    for name in {"Table4_ER_MTN_DGRDA", "Table5_ER_MTN_DGRDP"} & set(tables):
+        # one row per belt plus the total, for the baseline and the report period
+        assert tables[name].TIME_PERIOD.tolist() == [2015] * 5 + [2018] * 5
+        assert set(tables[name].OBS_VALUE_NET) == {"NA"}

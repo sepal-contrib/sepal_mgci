@@ -25,9 +25,12 @@ def get_degraded_area(parsed_df: pd.DataFrame, transition_matrix: str):
 
     # Prepare df
     df = parsed_df.copy()
-    df_type = df.reset_index().loc[0, "category"]
+    # An AOI without mountain belts has no rows, so no category to read
+    df_type = None if df.empty else df.reset_index().loc[0, "category"]
 
-    if df_type == "baseline_transition":
+    if df_type is None:
+        df["impact"] = df["transition"]
+    elif df_type == "baseline_transition":
         transition_table = read_file(transition_matrix)
         df["impact"] = df.apply(
             lambda x: get_impact(x, transition_table), axis=1
