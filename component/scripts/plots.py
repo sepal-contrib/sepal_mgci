@@ -124,7 +124,8 @@ def get_nodes_and_links(
 
     desc_color_map = get_lc_class_map(lc_classes_path)
 
-    biobelt_dict = {}
+    # "Total" is always there, even for an AOI without mountain belts
+    biobelt_dict = {"Total": {"nodes": [], "links": []}}
 
     # Group the dataframe by 'biobelt'
     belt_totals = df.groupby(

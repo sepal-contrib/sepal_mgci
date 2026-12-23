@@ -286,7 +286,11 @@ def parse_result(result: dict, single: bool = False) -> pd.DataFrame:
                     }
                     rows.append(row)
 
-        df = pd.DataFrame(rows)
+        df = pd.DataFrame(rows, columns=["category", "belt_class", "transition", "sum"])
+        if df.empty:
+            # An AOI without mountain belts has no groups. Keep the numeric types
+            # so the reports and charts can still aggregate the empty frame.
+            df = df.astype({"belt_class": int, "transition": int, "sum": float})
 
     return df
 

@@ -73,3 +73,28 @@ class ChartRenderTests(unittest.IsolatedAsyncioTestCase):
         root, context = solara.render(BChart(state.current('b', 'statistics'), 'baseline'), handle_error=False)
         self.addCleanup(context.close)
         self.assertTrue(any(isinstance(widget, (EChartsWidget, EChartsRawWidget)) for widget in walk(root)))
+
+    async def test_dashboards_open_for_an_area_without_mountain_belts(self):
+        from ipecharts.echarts import EChartsRawWidget, EChartsWidget
+        state = report_state()
+        selected_a, selected_b = state.configuration.a, state.configuration.b
+        images_a = (ImageSelection('lc/2000', 2000),)
+        images_b = tuple(ImageSelection(f'lc/{year}', year) for year in (2000, 2015, 2018))
+        state.edit(replace(state.configuration,
+            a=replace(selected_a, images=images_a, evidence=replace(selected_a.evidence, images=('lc/2000',))),
+            b=replace(selected_b, images=images_b,
+                evidence=replace(selected_b.evidence, images=tuple(image.asset for image in images_b))),
+            transition=TransitionTable(((1, 1, 2), (1, 4, 3), (4, 1, 1), (4, 4, 2)), 'matrix.csv', 'digest', True)))
+        state.accept(state.prepare('a', 'statistics'), {'2000': {'sub_a': []}})
+        state.accept(state.prepare('b', 'statistics'),
+            {'2000_2015_2018': {'baseline_transition': [], 'report_transition': []}})
+        def drawn(root):
+            return any(isinstance(widget, (EChartsWidget, EChartsRawWidget)) for widget in walk(root))
+        for chart, indicator, selection in ((AChart, 'a', '2000'), (BChart, 'b', 'baseline'), (BChart, 'b', 'lc/2018')):
+            with self.subTest(indicator=indicator, selection=selection):
+                root, context = solara.render(chart(state.current(indicator, 'statistics'), selection), handle_error=False)
+                self.addCleanup(context.close)
+                self.assertTrue(drawn(root))
+                if indicator == 'b':
+                    next(w for w in walk(root) if isinstance(w, v.Btn) and 'Matrix' in w.children).fire_event('click', None)
+                    self.assertTrue(drawn(root))
