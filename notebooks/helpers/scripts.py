@@ -55,8 +55,8 @@ def parse_sub_b_year_safe(results: dict, target_year: dict):
                 df.loc[:, "to_lc"] = df.transition % 100
                 return df[df.category == "baseline_transition"]
 
-    # target_year is a tuple of the (start_baseline, report_year)
-    year = target_year.get("report")[1]
+    # target_year is (baseline_start, baseline_end, report_year)
+    year = target_year.get("report")[-1]
     for key in results.keys():
         if len(key.split("_")) > 1:
             if str(year) in key:

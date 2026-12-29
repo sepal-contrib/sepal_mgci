@@ -128,7 +128,7 @@ def get_pdma_pt(parsed_df, transition_matrix: str):
 
 def get_report(
     parsed_df: pd.DataFrame,
-    years: Dict[str, Tuple[int, int]],
+    years: Dict[str, Tuple[int, ...]],
     geo_area_name: str,
     ref_area: str,
     source_detail: str,
@@ -144,9 +144,10 @@ def get_report(
         time_detail = f"{years[0]}-{years[1]}"
 
     elif list(years.keys())[0] == "report":
-        years = list(years.values())[0]
-        time_period = f"{years[1]}"
-        time_detail = f"2000-{years[1]}"
+        # The final degradation includes the baseline, so its period starts there
+        baseline_start, _, report_year = list(years.values())[0]
+        time_period = f"{report_year}"
+        time_detail = f"{baseline_start}-{report_year}"
 
     else:
         raise ValueError("Invalid year")
@@ -205,7 +206,7 @@ def get_report(
 
 def get_reports(
     parsed_df: pd.DataFrame,
-    year_s: Dict[str, Tuple[int, int]],
+    year_s: Dict[str, Tuple[int, ...]],
     geo_area_name,
     ref_area,
     source_detail,
@@ -216,7 +217,7 @@ def get_reports(
     SubIndB_pdma_TransitionType
 
     Args:
-        year_s: either {"baseline": (2000, 2015)} or {"report": (2015, 2018)"
+        year_s: either {"baseline": (2000, 2015)} or {"report": (2000, 2015, 2018)}
 
     """
 

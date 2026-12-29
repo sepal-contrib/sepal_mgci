@@ -16,13 +16,13 @@ antioquia_default_result: ResultsDict = json.loads(
     Path("tests/test_output_result/result_antioquia.json").read_text()
 )
 
-report_years = {"report": [2015, 2018]}
+report_years = {"report": [2000, 2015, 2018]}
 baseline_years = {"baseline": [2000, 2015]}
 
 
 def test_sub_b_report_df_area(default_transition_matrix):
 
-    years = {"report": [2015, 2018]}
+    years = {"report": [2000, 2015, 2018]}
     parsed_df = cs.parse_sub_b_year(antioquia_default_result, years)
 
     details = {"geo_area_name": "", "ref_area": "", "source_detail": ""}
@@ -100,7 +100,7 @@ def test_sub_b_report_df_area(default_transition_matrix):
 
 def test_sub_b_report_df_percentage(default_transition_matrix):
 
-    years = {"report": [2015, 2018]}
+    years = {"report": [2000, 2015, 2018]}
     parsed_df = cs.parse_sub_b_year(antioquia_default_result, years)
     details = {"geo_area_name": "", "ref_area": "", "source_detail": ""}
 
@@ -424,7 +424,7 @@ def test_net_degradation_of_a_belt_with_only_degraded_or_only_improved_land(
         [("final_degradation", belt, impact, area) for belt, impact, area in rows],
         columns=["category", "belt_class", "transition", "sum"],
     )
-    years = {"report": [2015, 2018]}
+    years = {"report": [2000, 2015, 2018]}
     details = {
         "geo_area_name": "",
         "ref_area": "",

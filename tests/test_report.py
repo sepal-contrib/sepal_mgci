@@ -206,3 +206,37 @@ def test_an_aoi_without_mountain_belts_reports_every_belt_as_missing(which, tmp_
         # one row per belt plus the total, for the baseline and the report period
         assert tables[name].TIME_PERIOD.tolist() == [2015] * 5 + [2018] * 5
         assert set(tables[name].OBS_VALUE_NET) == {"NA"}
+
+
+def test_sub_b_time_detail_starts_at_the_baseline_start(results, tmp_path):
+    # The report rows hold the final degradation, which includes the baseline.
+    values = results["2000_2015_2018"]
+    sub_b_year = {
+        "baseline": {
+            "base": {"asset": "a", "year": 2005},
+            "report": {"asset": "b", "year": 2015},
+        },
+        2: {"asset": "c", "year": 2018},
+        3: {"asset": "d", "year": 2021},
+    }
+
+    path = cs.export_reports(
+        {"2005_2015_2018": values, "2005_2015_2021": values},
+        {},
+        sub_b_year,
+        **details,
+        transition_matrix=transition_matrix,
+        report_folder=str(tmp_path),
+        session_id="s1",
+        which="sub_b",
+    )
+
+    tables = pd.read_excel(path, sheet_name=None, keep_default_na=False)
+    assert len(tables) == 2
+    for table in tables.values():
+        periods = table[["TIME_PERIOD", "TIME_DETAIL"]].drop_duplicates()
+        assert periods.values.tolist() == [
+            [2015, "2005-2015"],
+            [2018, "2005-2018"],
+            [2021, "2005-2021"],
+        ]

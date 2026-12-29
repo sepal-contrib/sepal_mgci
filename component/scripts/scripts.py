@@ -207,14 +207,14 @@ def interpolate_sub_a_data(
 
 
 def parse_sub_b_year(
-    results: Dict, target_year: Dict[str, Tuple[int, int]]
+    results: Dict, target_year: Dict[str, Tuple[int, ...]]
 ) -> pd.DataFrame:
     """Return the parsed df for the given year .
 
     Args:
         target_year: a dictionary with the following structure:
             {'baseline': [2000, 2015]}, or
-            {'report': [2015, 2020]}
+            {'report': [2000, 2015, 2020]}
     """
     if "baseline" in target_year:
         for key in results.keys():
@@ -225,8 +225,8 @@ def parse_sub_b_year(
                 df.loc[:, "to_lc"] = df.transition % 100
                 return df[df.category == "baseline_transition"]
 
-    # target_year is a tuple of the (start_baseline, report_year)
-    year = target_year.get("report")[1]
+    # target_year is (baseline_start, baseline_end, report_year)
+    year = target_year.get("report")[-1]
     for key in results.keys():
         if len(key.split("_")) > 1:
             if str(year) in key:
@@ -605,17 +605,16 @@ def get_reporting_years(years: Dict, indicator: Literal["sub_a", "sub_b"]):
 
 
 def get_transition_years(reporting_years_sub_b: list) -> List[list]:
-    """Generate transition years from reporting years."""
+    """Return the baseline years, then the baseline plus each reporting year."""
 
     return [reporting_years_sub_b[0]] + [
-        [reporting_years_sub_b[0][1], report_y]
-        for report_y in reporting_years_sub_b[1:]
+        [*reporting_years_sub_b[0], report_y] for report_y in reporting_years_sub_b[1:]
     ]
 
 
 def get_sub_b_years(
     reporting_years_sub_b: List[list],
-) -> List[Dict[str, Tuple[int, int]]]:
+) -> List[Dict[str, Tuple[int, ...]]]:
     """Generate values from transition years."""
 
     transition_years = get_transition_years(reporting_years_sub_b)
