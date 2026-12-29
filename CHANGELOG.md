@@ -1,3 +1,10 @@
+## 2.3.3 (2026-12-29)
+
+### Fix
+
+- **report**: support an AOI without mountain belts in sub B
+- **notebooks**: read sub A results by their string year key
+
 ## 2.3.2 (2026-12-22)
 
 ### Fix
